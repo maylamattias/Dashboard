@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Controle Financeiro</title>
+    <style>
+        /* RESET E CONFIGURAÇÕES GERAIS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --preto: #0a0a0f;
+            --preto-claro: #121218;
+            --cinza-escuro: #1a1a24;
+            --cinza-medio: #6c757d;
+            --cinza-claro: #adb5bd;
+            --azul: #007bff;
+            --azul-escuro: #0056b3;
+            --azul-claro: #00a8ff;
+            --verde: #28a745;
+            --amarelo: #ffc107;
+            --vermelho: #dc3545;
+            --branco: #ffffff;
+            --card: #1e1e2a;
+            --borda: #2d2d3a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--preto);
+            color: var(--branco);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* TELA DE BOAS-VINDAS */
+        .tela-inicial {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--preto) 0%, var(--preto-claro) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .tela-inicial.escondido {
+            display: none;
+        }
+
+        .tela-conteudo {
+            background-color: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid var(--borda);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .icone-grande {
+            font-size: 4rem;
+            color: var(--azul);
+            margin-bottom: 1.5rem;
+        }
+
+        .tela-conteudo h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--branco);
+        }
+
+        .tela-conteudo p {
+            color: var(--cinza-claro);
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        .grupo-form {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .grupo-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--cinza-claro);
+            font-weight: 500;
+        }
+
+        .grupo-form input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background-color: var(--cinza-escuro);
+            border: 1px solid var(--borda);
+            color: var(--branco);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .grupo-form input:focus {
+            outline: none;
+            border-color: var(--azul);
+        }
+
+        .botao-principal {
+            background-color: var(--azul);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+            width: 100%;
+            margin-top: 1rem;
+            font-size: 1rem;
+        }
+
+        .botao-principal:hover {
+            background-color: var(--azul-escuro);
+        }
+
+        /* DASHBOARD PRINCIPAL */
+        .dashboard {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .dashboard.mostrar {
+            display: flex;
+        }
+
+        /* CABEÇALHO */
+        .cabecalho {
+            background-color: var(--preto-claro);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--borda);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .cabecalho-esquerda {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .botao-menu {
+            background: none;
+            border: none;
+            color: var(--branco);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .botao-menu:hover {
+            background-color: var(--cinza-escuro);
+        }
+
+        .cabecalho h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .cabecalho-direita {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .botao-adicionar {
+            background-color: var(--azul);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .botao-adicionar:hover {
+            background-color: var(--azul-escuro);
+        }
+
+        /* MENU LATERAL */
+        .menu-lateral {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100%;
+            background-color: var(--preto-claro);
+            z-index: 1000;
+            transition: left 0.3s ease;
+            border-right: 1px solid var(--borda);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-lateral.ativo {
+            left: 0;
+        }
+
+        .menu-cabecalho {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--borda);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-cabecalho h3 {
+            font-size: 1.3rem;
+        }
+
+        .botao-fechar {
+            background: none;
+            border: none;
+            color: var(--branco);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .menu-itens {
+            flex: 1;
+            padding: 1.5rem 0;
+        }
+
+        .item-menu {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem 1.5rem;
+            color: var(--cinza-claro);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+        }
+
+        .item-menu:hover {
+            background-color: var(--cinza-escuro);
+            color: var(--branco);
+        }
+
+        .item-menu.ativo {
+            background-color: rgba(0, 123, 255, 0.1);
+            color: var(--azul);
+            border-left-color: var(--azul);
+        }
+
+        .item-menu i {
+            font-size: 1.2rem;
+            width: 24px;
+        }
+
+        .menu-rodape {
+            padding: 1.5rem;
+            border-top: 1px solid var(--borda);
+        }
+
+        .info-usuario {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--azul);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .info-usuario h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .info-usuario p {
+            font-size: 0.85rem;
+            color: var(--cinza-claro);
+        }
+
+        /* CONTEÚDO PRINCIPAL */
+        .conteudo-principal {
+            flex: 1;
+            padding: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .pagina {
+            display: none;
+        }
+
+        .pagina.ativa {
+            display: block;
+        }
+
+        /* CARDS DE RESUMO */
+        .cards-resumo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-resumo {
+            background-color: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--borda);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card-resumo:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-cabecalho {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-cabecalho h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--cinza-claro);
+        }
+
+        .card-cabecalho i {
+            font-size: 1.5rem;
+            color: var(--azul);
+        }
+
+        .card-valor {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitulo {
+            font-size: 0.9rem;
+            color: var(--cinza-medio);
+        }
+
+        /* LISTA DE DÍVIDAS */
+        .lista-dividas {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .item-divida {
+            background-color: var(--card);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 1px solid var(--borda);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .item-divida:hover {
+            border-color: var(--azul);
+            transform: translateX(4px);
+        }
+
+        .info-divida h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta-divida {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: var(--cinza-claro);
+        }
+
+        .valor-divida {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .vencimento-divida {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .vencimento-divida.proximo {
+            background-color: rgba(255, 193, 7, 0.2);
+            color: var(--amarelo);
+        }
+
+        .vencimento-divida.atrasado {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: var(--vermelho);
+        }
+
+        .vencimento-divida.pago {
+            background-color: rgba(40, 167, 69, 0.2);
+            color: var(--verde);
+        }
+
+        .acoes-divida {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .botao-acao {
+            background: none;
+            border: 1px solid var(--borda);
+            color: var(--branco);
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .botao-acao:hover {
+            background-color: var(--cinza-escuro);
+            border-color: var(--azul);
+        }
+
+        .botao-acao.editar:hover {
+            color: var(--azul);
+        }
+
+        .botao-acao.excluir:hover {
+            color: var(--vermelho);
+        }
+
+        /* BOTÕES DE FILTRO */
+        .botoes-filtro {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .botao-filtro {
+            background-color: var(--cinza-escuro);
+            color: var(--branco);
+            border: 1px solid var(--borda);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .botao-filtro.ativo {
+            background-color: var(--azul);
+            border-color: var(--azul);
+        }
+
+        .botao-filtro:hover:not(.ativo) {
+            background-color: var(--cinza-medio);
+        }
+
+        /* ESTADO VAZIO */
+        .estado-vazio {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--cinza-medio);
+            background-color: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--borda);
+            margin-top: 1.5rem;
+        }
+
+        .estado-vazio i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--cinza-medio);
+        }
+
+        .estado-vazio p {
+            margin-bottom: 1.5rem;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-conteudo {
+            background-color: var(--preto-claro);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--borda);
+        }
+
+        .modal-cabecalho {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--borda);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-cabecalho h2 {
+            font-size: 1.5rem;
+        }
+
+        .modal-fechar {
+            background: none;
+            border: none;
+            color: var(--branco);
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: background-color 0.3s;
+        }
+
+        .modal-fechar:hover {
+            background-color: var(--cinza-escuro);
+        }
+
+        .modal-corpo {
+            padding: 1.5rem;
+        }
+
+        /* FORMULÁRIO */
+        .linha-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .linha-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .acoes-form {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .botao-cancelar {
+            background-color: var(--cinza-escuro);
+            color: var(--branco);
+            border: 1px solid var(--borda);
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .botao-cancelar:hover {
+            background-color: var(--cinza-medio);
+        }
+
+        .botao-salvar {
+            background-color: var(--azul);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .botao-salvar:hover {
+            background-color: var(--azul-escuro);
+        }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 768px) {
+            .tela-conteudo {
+                padding: 1.5rem;
+            }
+            
+            .cards-resumo {
+                grid-template-columns: 1fr;
+            }
+            
+            .item-divida {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .acoes-divida {
+                align-self: flex-end;
+            }
+            
+            .acoes-form {
+                flex-direction: column;
+            }
+            
+            .botao-cancelar, .botao-salvar {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .conteudo-principal {
+                padding: 1rem;
+            }
+            
+            .cabecalho {
+                padding: 1rem;
+            }
+            
+            .cabecalho h1 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- TELA INICIAL -->
+    <div class="tela-inicial" id="telaInicial">
+        <div class="tela-conteudo">
+            <div class="icone-grande">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <h1>Bem-vindo ao seu Controle Financeiro</h1>
+            <p>Vamos configurar seu perfil para começar a controlar suas dívidas</p>
+            
+            <div class="grupo-form">
+                <label for="nomeUsuario">Seu Nome</label>
+                <input type="text" id="nomeUsuario" placeholder="Digite seu nome">
+            </div>
+            
+            <div class="grupo-form">
+                <label for="rendaUsuario">Sua Renda Mensal (R$)</label>
+                <input type="number" id="rendaUsuario" placeholder="Ex: 3000" step="0.01">
+            </div>
+            
+            <button class="botao-principal" id="botaoComecar">
+                Começar a Usar <i class="fas fa-arrow-right"></i>
+            </button>
+            
+            <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--borda); font-size: 0.9rem; color: var(--cinza-medio);">
+                <p><i class="fas fa-info-circle"></i> Todos os dados ficam salvos apenas no seu navegador</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PRINCIPAL -->
+    <div class="dashboard" id="dashboard">
+        <!-- CABEÇALHO -->
+        <header class="cabecalho">
+            <div class="cabecalho-esquerda">
+                <button class="botao-menu" id="botaoMenu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="tituloDashboard">Meu Controle</h1>
+            </div>
+            <div class="cabecalho-direita">
+                <button class="botao-adicionar" id="botaoNovaDivida">
+                    <i class="fas fa-plus"></i> Nova Dívida
+                </button>
+            </div>
+        </header>
+
+        <!-- MENU LATERAL -->
+        <nav class="menu-lateral" id="menuLateral">
+            <div class="menu-cabecalho">
+                <h3>Menu</h3>
+                <button class="botao-fechar" id="botaoFecharMenu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="menu-itens">
+                <div class="item-menu ativo" data-pagina="dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </div>
+                <div class="item-menu" data-pagina="dividas">
+                    <i class="fas fa-list"></i> Minhas Dívidas
+                </div>
+                <div class="item-menu" data-pagina="configuracoes">
+                    <i class="fas fa-cog"></i> Configurações
+                </div>
+            </div>
+            <div class="menu-rodape">
+                <div class="info-usuario">
+                    <div class="avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h4 id="nomeMenu">Usuário</h4>
+                        <p id="rendaMenu">Renda: R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="conteudo-principal" id="conteudoPrincipal">
+            <!-- PÁGINA: DASHBOARD -->
+            <section class="pagina ativa" id="paginaDashboard">
+                <!-- CARDS DE RESUMO -->
+                <div class="cards-resumo">
+                    <div class="card-resumo">
+                        <div class="card-cabecalho">
+                            <h3>Dívida Total</h3>
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="card-valor" id="valorTotalDivida">R$ 0,00</div>
+                        <div class="card-subtitulo" id="statusDivida">Nenhuma dívida cadastrada</div>
+                    </div>
+                    
+                    <div class="card-resumo">
+                        <div class="card-cabecalho">
+                            <h3>Dívidas Pendentes</h3>
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="card-valor" id="valorPendentes">R$ 0,00</div>
+                        <div class="card-subtitulo" id="contagemPendentes">0 dívidas</div>
+                    </div>
+                    
+                    <div class="card-resumo">
+                        <div class="card-cabecalho">
+                            <h3>Próximas a Vencer</h3>
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="card-valor" id="valorProximas">R$ 0,00</div>
+                        <div class="card-subtitulo" id="contagemProximas">0 esta semana</div>
+                    </div>
+                    
+                    <div class="card-resumo">
+                        <div class="card-cabecalho">
+                            <h3>% da Renda</h3>
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="card-valor" id="percentualRenda">0%</div>
+                        <div class="card-subtitulo">Comprometido</div>
+                    </div>
+                </div>
+
+                <!-- LISTA DE PRÓXIMOS VENCIMENTOS -->
+                <h2 style="margin: 2rem 0 1rem 0;">Próximos Vencimentos</h2>
+                <div class="lista-dividas" id="listaProximas">
+                    <div class="estado-vazio">
+                        <i class="fas fa-calendar-plus"></i>
+                        <p>Nenhuma dívida com vencimento próximo</p>
+                        <button class="botao-principal" id="botaoAddPrimeira" style="max-width: 250px; margin: 0 auto;">
+                            <i class="fas fa-plus"></i> Adicionar Primeira Dívida
+                        </button>
+                    </div>
+                </div>
+
+                <!-- LISTA DE DÍVIDAS RECENTES -->
+                <h2 style="margin: 2rem 0 1rem 0;">Dívidas Recentes</h2>
+                <div class="lista-dividas" id="listaRecentes">
+                    <div class="estado-vazio">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <p>Nenhuma dívida cadastrada</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA: DÍVIDAS -->
+            <section class="pagina" id="paginaDividas">
+                <h2 style="margin-bottom: 1.5rem;">Minhas Dívidas</h2>
+                
+                <!-- BOTÕES DE FILTRO -->
+                <div class="botoes-filtro">
+                    <button class="botao-filtro ativo" data-filtro="todas">Todas</button>
+                    <button class="botao-filtro" data-filtro="pendentes">Pendentes</button>
+                    <button class="botao-filtro" data-filtro="atrasadas">Atrasadas</button>
+                    <button class="botao-filtro" data-filtro="pagas">Pagas</button>
+                </div>
+                
+                <!-- LISTA DE DÍVIDAS -->
+                <div class="lista-dividas" id="listaTodasDividas">
+                    <div class="estado-vazio">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <p>Nenhuma dívida cadastrada</p>
+                        <button class="botao-principal" id="botaoAddPrimeiraLista" style="max-width: 250px; margin: 0 auto;">
+                            <i class="fas fa-plus"></i> Adicionar Primeira Dívida
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PÁGINA: CONFIGURAÇÕES -->
+            <section class="pagina" id="paginaConfiguracoes">
+                <h2 style="margin-bottom: 1.5rem;">Configurações</h2>
+                
+                <div style="background-color: var(--card); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--borda); margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-user"></i> Meu Perfil
+                    </h3>
+                    
+                    <div class="grupo-form">
+                        <label for="editarNome">Nome</label>
+                        <input type="text" id="editarNome" placeholder="Seu nome">
+                    </div>
+                    
+                    <div class="grupo-form">
+                        <label for="editarRenda">Renda Mensal (R$)</label>
+                        <input type="number" id="editarRenda" placeholder="0,00" step="0.01">
+                    </div>
+                    
+                    <button class="botao-principal" id="botaoSalvarPerfil" style="margin-top: 1rem;">
+                        <i class="fas fa-save"></i> Salvar Alterações
+                    </button>
+                </div>
+                
+                <div style="background-color: var(--card); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--borda);">
+                    <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-database"></i> Dados
+                    </h3>
+                    
+                    <button class="botao-principal" id="botaoExportar" style="margin-bottom: 1rem; background-color: var(--verde);">
+                        <i class="fas fa-download"></i> Exportar Dados
+                    </button>
+                    
+                    <button class="botao-principal" id="botaoImportar" style="margin-bottom: 1rem; background-color: var(--azul-claro);">
+                        <i class="fas fa-upload"></i> Importar Dados
+                    </button>
+                    
+                    <button class="botao-principal" id="botaoLimpar" style="background-color: var(--vermelho);">
+                        <i class="fas fa-trash"></i> Limpar Todos os Dados
+                    </button>
+                    
+                    <div style="margin-top: 1.5rem; padding: 1rem; background-color: rgba(0, 123, 255, 0.1); border-radius: 8px; font-size: 0.9rem; color: var(--cinza-claro);">
+                        <p><i class="fas fa-info-circle"></i> Os dados são salvos apenas no seu navegador</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL PARA ADICIONAR/EDITAR DÍVIDA -->
+    <div class="modal" id="modalDivida">
+        <div class="modal-conteudo">
+            <div class="modal-cabecalho">
+                <h2 id="tituloModal">Nova Dívida</h2>
+                <button class="modal-fechar" id="fecharModal">&times;</button>
+            </div>
+            <div class="modal-corpo">
+                <form id="formDivida">
+                    <input type="hidden" id="idDivida">
+                    
+                    <div class="grupo-form">
+                        <label for="descricaoDivida">Descrição *</label>
+                        <input type="text" id="descricaoDivida" placeholder="Ex: Cartão de Crédito Nubank" required>
+                    </div>
+                    
+                    <div class="linha-form">
+                        <div class="grupo-form">
+                            <label for="valorDivida">Valor (R$) *</label>
+                            <input type="number" id="valorDivida" step="0.01" placeholder="0,00" required>
+                        </div>
+                        
+                        <div class="grupo-form">
+                            <label for="categoriaDivida">Categoria *</label>
+                            <select id="categoriaDivida" style="width: 100%; padding: 0.8rem 1rem; background-color: var(--cinza-escuro); border: 1px solid var(--borda); color: var(--branco); border-radius: 8px; font-size: 1rem;" required>
+                                <option value="">Selecione...</option>
+                                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                                <option value="Empréstimo">Empréstimo</option>
+                                <option value="Financiamento">Financiamento</option>
+                                <option value="Contas">Contas</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="linha-form">
+                        <div class="grupo-form">
+                            <label for="vencimentoDivida">Vencimento *</label>
+                            <input type="date" id="vencimentoDivida" required>
+                        </div>
+                        
+                        <div class="grupo-form">
+                            <label for="statusDivida">Status</label>
+                            <select id="statusDivida" style="width: 100%; padding: 0.8rem 1rem; background-color: var(--cinza-escuro); border: 1px solid var(--borda); color: var(--branco); border-radius: 8px; font-size: 1rem;">
+                                <option value="pendente">Pendente</option>
+                                <option value="pago">Pago</option>
+                                <option value="atrasado">Atrasado</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grupo-form">
+                        <label for="observacoesDivida">Observações (opcional)</label>
+                        <textarea id="observacoesDivida" rows="3" placeholder="Detalhes adicionais sobre esta dívida..." style="width: 100%; padding: 0.8rem 1rem; background-color: var(--cinza-escuro); border: 1px solid var(--borda); color: var(--branco); border-radius: 8px; font-size: 1rem; resize: vertical;"></textarea>
+                    </div>
+                    
+                    <div class="acoes-form">
+                        <button type="button" class="botao-cancelar" id="cancelarDivida">Cancelar</button>
+                        <button type="submit" class="botao-salvar">
+                            <i class="fas fa-save"></i> Salvar Dívida
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO -->
+    <div class="modal" id="modalConfirmacao">
+        <div class="modal-conteudo" style="max-width: 400px;">
+            <div class="modal-cabecalho">
+                <h2 id="tituloConfirmacao">Confirmar Ação</h2>
+            </div>
+            <div class="modal-corpo">
+                <p id="mensagemConfirmacao">Tem certeza que deseja realizar esta ação?</p>
+                <div class="acoes-form">
+                    <button type="button" class="botao-cancelar" id="cancelarConfirmacao">Cancelar</button>
+                    <button type="button" class="botao-salvar" id="confirmarAcao" style="background-color: var(--vermelho);">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INPUT PARA IMPORTAR DADOS (ESCONDIDO) -->
+    <input type="file" id="inputImportar" accept=".json" style="display: none;">
+
+    <script>
+        // SISTEMA DE CONTROLE FINANCEIRO PESSOAL
+        // TUDO EM UM ÚNICO ARQUIVO HTML
+
+        // =============================================
+        // 1. VARIÁVEIS GLOBAIS E CONFIGURAÇÃO INICIAL
+        // =============================================
+        let dadosUsuario = {
+            nome: '',
+            rendaMensal: 0
+        };
+
+        let dividas = [];
+        let filtroAtual = 'todas';
+        let dividaEditando = null;
+        let acaoConfirmar = null;
+
+        // =============================================
+        // 2. FUNÇÕES PRINCIPAIS
+        // =============================================
+
+        // Salvar dados no localStorage
+        function salvarDados() {
+            const dados = {
+                usuario: dadosUsuario,
+                dividas: dividas
+            };
+            localStorage.setItem('controleFinanceiro', JSON.stringify(dados));
+            atualizarDashboard();
+        }
+
+        // Carregar dados do localStorage
+        function carregarDados() {
+            const dadosSalvos = localStorage.getItem('controleFinanceiro');
+            if (dadosSalvos) {
+                const dados = JSON.parse(dadosSalvos);
+                dadosUsuario = dados.usuario || { nome: '', rendaMensal: 0 };
+                dividas = dados.dividas || [];
+                return true;
+            }
+            return false;
+        }
+
+        // Formatar valor monetário
+        function formatarMoeda(valor) {
+            return 'R$ ' + parseFloat(valor).toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // Calcular estatísticas
+        function calcularEstatisticas() {
+            const hoje = new Date();
+            const umaSemana = new Date(hoje);
+            umaSemana.setDate(hoje.getDate() + 7);
+            
+            let total = 0;
+            let pendentes = 0;
+            let proximas = 0;
+            let countPendentes = 0;
+            let countProximas = 0;
+            
+            dividas.forEach(divida => {
+                if (divida.status !== 'pago') {
+                    total += divida.valor;
+                    
+                    if (divida.status === 'pendente') {
+                        pendentes += divida.valor;
+                        countPendentes++;
+                        
+                        // Verificar se vence na próxima semana
+                        const vencimento = new Date(divida.vencimento);
+                        if (vencimento >= hoje && vencimento <= umaSemana) {
+                            proximas += divida.valor;
+                            countProximas++;
+                        }
+                    }
+                }
+            });
+            
+            const percentual = dadosUsuario.rendaMensal > 0 ? 
+                (total / dadosUsuario.rendaMensal) * 100 : 0;
+            
+            return {
+                total,
+                pendentes,
+                proximas,
+                countPendentes,
+                countProximas,
+                percentual
+            };
+        }
+
+        // =============================================
+        // 3. FUNÇÕES DA INTERFACE
+        // =============================================
+
+        // Atualizar dashboard
+        function atualizarDashboard() {
+            const stats = calcularEstatisticas();
+            
+            // Atualizar cards
+            document.getElementById('valorTotalDivida').textContent = formatarMoeda(stats.total);
+            document.getElementById('valorPendentes').textContent = formatarMoeda(stats.pendentes);
+            document.getElementById('valorProximas').textContent = formatarMoeda(stats.proximas);
+            document.getElementById('percentualRenda').textContent = stats.percentual.toFixed(1) + '%';
+            
+            document.getElementById('statusDivida').textContent = 
+                stats.total === 0 ? 'Nenhuma dívida cadastrada' : `${dividas.filter(d => d.status !== 'pago').length} dívidas ativas`;
+            
+            document.getElementById('contagemPendentes').textContent = `${stats.countPendentes} dívidas`;
+            document.getElementById('contagemProximas').textContent = `${stats.countProximas} esta semana`;
+            
+            // Atualizar informações do usuário
+            document.getElementById('tituloDashboard').textContent = dadosUsuario.nome || 'Meu Controle';
+            document.getElementById('nomeMenu').textContent = dadosUsuario.nome || 'Usuário';
+            document.getElementById('rendaMenu').textContent = `Renda: ${formatarMoeda(dadosUsuario.rendaMensal)}`;
+            
+            // Atualizar listas
+            atualizarListaProximas();
+            atualizarListaRecentes();
+            atualizarListaDividas();
+        }
+
+        // Atualizar lista de próximas dívidas
+        function atualizarListaProximas() {
+            const container = document.getElementById('listaProximas');
+            const hoje = new Date();
+            const umaSemana = new Date(hoje);
+            umaSemana.setDate(hoje.getDate() + 7);
+            
+            const proximasDividas = dividas
+                .filter(d => d.status === 'pendente')
+                .filter(d => {
+                    const vencimento = new Date(d.vencimento);
+                    return vencimento >= hoje && vencimento <= umaSemana;
+                })
+                .sort((a, b) => new Date(a.vencimento) - new Date(b.vencimento))
+                .slice(0, 5);
+            
+            if (proximasDividas.length === 0) {
+                container.innerHTML = `
+                    <div class="estado-vazio">
+                        <i class="fas fa-calendar-plus"></i>
+                        <p>Nenhuma dívida com vencimento próximo</p>
+                        <button class="botao-principal" id="botaoAddPrimeira" style="max-width: 250px; margin: 0 auto;">
+                            <i class="fas fa-plus"></i> Adicionar Primeira Dívida
+                        </button>
+                    </div>
+                `;
+                
+                // Adicionar evento ao botão
+                document.getElementById('botaoAddPrimeira')?.addEventListener('click', abrirModalDivida);
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            proximasDividas.forEach(divida => {
+                const vencimento = new Date(divida.vencimento);
+                const hoje = new Date();
+                const diferenca = Math.ceil((vencimento - hoje) / (1000 * 60 * 60 * 24));
+                
+                const item = document.createElement('div');
+                item.className = 'item-divida';
+                item.innerHTML = `
+                    <div class="info-divida">
+                        <h4>${divida.descricao}</h4>
+                        <div class="meta-divida">
+                            <span>${divida.categoria}</span>
+                            <span>Vence: ${vencimento.toLocaleDateString('pt-BR')}</span>
+                            ${divida.observacoes ? `<span>${divida.observacoes.substring(0, 20)}${divida.observacoes.length > 20 ? '...' : ''}</span>` : ''}
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div class="valor-divida">${formatarMoeda(divida.valor)}</div>
+                        <div class="vencimento-divida ${diferenca === 0 ? 'atrasado' : 'proximo'}">
+                            ${diferenca === 0 ? 'Hoje' : `Em ${diferenca} dias`}
+                        </div>
+                        <div class="acoes-divida">
+                            <button class="botao-acao editar" data-id="${divida.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="botao-acao excluir" data-id="${divida.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+            
+            // Adicionar eventos aos botões
+            container.querySelectorAll('.botao-acao.editar').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    editarDivida(id);
+                });
+            });
+            
+            container.querySelectorAll('.botao-acao.excluir').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    mostrarConfirmacao('Excluir Dívida', 'Tem certeza que deseja excluir esta dívida?', () => excluirDivida(id));
+                });
+            });
+        }
+
+        // Atualizar lista de dívidas recentes
+        function atualizarListaRecentes() {
+            const container = document.getElementById('listaRecentes');
+            
+            const recentes = [...dividas]
+                .sort((a, b) => new Date(b.dataCriacao || 0) - new Date(a.dataCriacao || 0))
+                .slice(0, 3);
+            
+            if (recentes.length === 0) {
+                container.innerHTML = `
+                    <div class="estado-vazio">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <p>Nenhuma dívida cadastrada</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            recentes.forEach(divida => {
+                const vencimento = new Date(divida.vencimento);
+                const hoje = new Date();
+                const diferenca = Math.ceil((vencimento - hoje) / (1000 * 60 * 60 * 24));
+                
+                let classeStatus = 'proximo';
+                let textoStatus = 'Pendente';
+                
+                if (divida.status === 'pago') {
+                    classeStatus = 'pago';
+                    textoStatus = 'Pago';
+                } else if (divida.status === 'atrasado' || diferenca < 0) {
+                    classeStatus = 'atrasado';
+                    textoStatus = diferenca === 0 ? 'Vence hoje' : `Atrasado ${Math.abs(diferenca)} dias`;
+                }
+                
+                const item = document.createElement('div');
+                item.className = 'item-divida';
+                item.innerHTML = `
+                    <div class="info-divida">
+                        <h4>${divida.descricao}</h4>
+                        <div class="meta-divida">
+                            <span>${divida.categoria}</span>
+                            <span>${vencimento.toLocaleDateString('pt-BR')}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div class="valor-divida">${formatarMoeda(divida.valor)}</div>
+                        <div class="vencimento-divida ${classeStatus}">${textoStatus}</div>
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        // Atualizar lista completa de dívidas
+        function atualizarListaDividas() {
+            const container = document.getElementById('listaTodasDividas');
+            
+            let dividasFiltradas = [...dividas];
+            
+            // Aplicar filtro
+            if (filtroAtual === 'pendentes') {
+                dividasFiltradas = dividasFiltradas.filter(d => d.status === 'pendente');
+            } else if (filtroAtual === 'atrasadas') {
+                dividasFiltradas = dividasFiltradas.filter(d => 
+                    d.status === 'pendente' && new Date(d.vencimento) < new Date()
+                );
+            } else if (filtroAtual === 'pagas') {
+                dividasFiltradas = dividasFiltradas.filter(d => d.status === 'pago');
+            }
+            
+            // Ordenar por vencimento
+            dividasFiltradas.sort((a, b) => new Date(a.vencimento) - new Date(b.vencimento));
+            
+            if (dividasFiltradas.length === 0) {
+                let mensagem = 'Nenhuma dívida cadastrada';
+                if (filtroAtual === 'pendentes') mensagem = 'Nenhuma dívida pendente';
+                if (filtroAtual === 'atrasadas') mensagem = 'Nenhuma dívida atrasada';
+                if (filtroAtual === 'pagas') mensagem = 'Nenhuma dívida paga';
+                
+                container.innerHTML = `
+                    <div class="estado-vazio">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <p>${mensagem}</p>
+                        ${filtroAtual === 'todas' ? `
+                            <button class="botao-principal" id="botaoAddPrimeiraLista" style="max-width: 250px; margin: 0 auto;">
+                                <i class="fas fa-plus"></i> Adicionar Primeira Dívida
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                
+                // Adicionar evento ao botão
+                document.getElementById('botaoAddPrimeiraLista')?.addEventListener('click', abrirModalDivida);
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            dividasFiltradas.forEach(divida => {
+                const vencimento = new Date(divida.vencimento);
+                const hoje = new Date();
+                const diferenca = Math.ceil((vencimento - hoje) / (1000 * 60 * 60 * 24));
+                
+                let classeStatus = 'proximo';
+                let textoStatus = 'Pendente';
+                
+                if (divida.status === 'pago') {
+                    classeStatus = 'pago';
+                    textoStatus = 'Pago';
+                } else if (divida.status === 'atrasado' || diferenca < 0) {
+                    classeStatus = 'atrasado';
+                    textoStatus = diferenca === 0 ? 'Vence hoje' : `Atrasado ${Math.abs(diferenca)} dias`;
+                } else if (diferenca <= 7) {
+                    textoStatus = `Em ${diferenca} dias`;
+                }
+                
+                const item = document.createElement('div');
+                item.className = 'item-divida';
+                item.innerHTML = `
+                    <div class="info-divida">
+                        <h4>${divida.descricao}</h4>
+                        <div class="meta-divida">
+                            <span>${divida.categoria}</span>
+                            <span>${vencimento.toLocaleDateString('pt-BR')}</span>
+                            ${divida.observacoes ? `<span>${divida.observacoes.substring(0, 20)}${divida.observacoes.length > 20 ? '...' : ''}</span>` : ''}
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div class="valor-divida">${formatarMoeda(divida.valor)}</div>
+                        <div class="vencimento-divida ${classeStatus}">${textoStatus}</div>
+                        <div class="acoes-divida">
+                            <button class="botao-acao editar" data-id="${divida.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="botao-acao excluir" data-id="${divida.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+            
+            // Adicionar eventos aos botões
+            container.querySelectorAll('.botao-acao.editar').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    editarDivida(id);
+                });
+            });
+            
+            container.querySelectorAll('.botao-acao.excluir').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.getAttribute('data-id');
+                    mostrarConfirmacao('Excluir Dívida', 'Tem certeza que deseja excluir esta dívida?', () => excluirDivida(id));
+                });
+            });
+        }
+
+        // =============================================
+        // 4. FUNÇÕES DE GERENCIAMENTO DE DÍVIDAS
+        // =============================================
+
+        // Adicionar nova dívida
+        function adicionarDivida(descricao, valor, categoria, vencimento, status, observacoes) {
+            const novaDivida = {
+                id: Date.now(),
+                descricao,
+                valor: parseFloat(valor),
+                categoria,
+                vencimento,
+                status,
+                observacoes,
+                dataCriacao: new Date().toISOString()
+            };
+            
+            dividas.push(novaDivida);
+            salvarDados();
+            fecharModalDivida();
+        }
+
+        // Editar dívida existente
+        function editarDivida(id) {
+            dividaEditando = dividas.find(d => d.id === parseInt(id));
+            
+            if (dividaEditando) {
+                document.getElementById('tituloModal').textContent = 'Editar Dívida';
+                document.getElementById('idDivida').value = dividaEditando.id;
+                document.getElementById('descricaoDivida').value = dividaEditando.descricao;
+                document.getElementById('valorDivida').value = dividaEditando.valor;
+                document.getElementById('categoriaDivida').value = dividaEditando.categoria;
+                document.getElementById('vencimentoDivida').value = dividaEditando.vencimento;
+                document.getElementById('statusDivida').value = dividaEditando.status;
+                document.getElementById('observacoesDivida').value = dividaEditando.observacoes || '';
+                
+                abrirModalDivida();
+            }
+        }
+
+        // Atualizar dívida
+        function atualizarDivida(id, descricao, valor, categoria, vencimento, status, observacoes) {
+            const index = dividas.findIndex(d => d.id === parseInt(id));
+            
+            if (index !== -1) {
+                dividas[index] = {
+                    ...dividas[index],
+                    descricao,
+                    valor: parseFloat(valor),
+                    categoria,
+                    vencimento,
+                    status,
+                    observacoes
+                };
+                
+                salvarDados();
+                fecharModalDivida();
+            }
+        }
+
+        // Excluir dívida
+        function excluirDivida(id) {
+            dividas = dividas.filter(d => d.id !== parseInt(id));
+            salvarDados();
+        }
+
+        // =============================================
+        // 5. FUNÇÕES DE MODAL
+        // =============================================
+
+        // Abrir modal de dívida
+        function abrirModalDivida() {
+            document.getElementById('modalDivida').style.display = 'flex';
+            
+            // Definir data mínima como hoje
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('vencimentoDivida').value = hoje;
+            document.getElementById('vencimentoDivida').min = hoje;
+            
+            // Focar no primeiro campo
+            document.getElementById('descricaoDivida').focus();
+        }
+
+        // Fechar modal de dívida
+        function fecharModalDivida() {
+            document.getElementById('modalDivida').style.display = 'none';
+            document.getElementById('formDivida').reset();
+            document.getElementById('idDivida').value = '';
+            document.getElementById('tituloModal').textContent = 'Nova Dívida';
+            dividaEditando = null;
+        }
+
+        // Mostrar modal de confirmação
+        function mostrarConfirmacao(titulo, mensagem, callback) {
+            document.getElementById('tituloConfirmacao').textContent = titulo;
+            document.getElementById('mensagemConfirmacao').textContent = mensagem;
+            acaoConfirmar = callback;
+            document.getElementById('modalConfirmacao').style.display = 'flex';
+        }
+
+        // Fechar modal de confirmação
+        function fecharConfirmacao() {
+            document.getElementById('modalConfirmacao').style.display = 'none';
+            acaoConfirmar = null;
+        }
+
+        // =============================================
+        // 6. FUNÇÕES DE NAVEGAÇÃO
+        // =============================================
+
+        // Navegar para uma página
+        function navegarPara(pagina) {
+            // Esconder todas as páginas
+            document.querySelectorAll('.pagina').forEach(p => {
+                p.classList.remove('ativa');
+            });
+            
+            // Mostrar página atual
+            document.getElementById(`pagina${pagina.charAt(0).toUpperCase() + pagina.slice(1)}`).classList.add('ativa');
+            
+            // Atualizar menu ativo
+            document.querySelectorAll('.item-menu').forEach(item => {
+                item.classList.remove('ativo');
+                if (item.getAttribute('data-pagina') === pagina) {
+                    item.classList.add('ativo');
+                }
+            });
+            
+            // Atualizar título
+            const titulos = {
+                'dashboard': 'Dashboard',
+                'dividas': 'Minhas Dívidas',
+                'configuracoes': 'Configurações'
+            };
+            
+            document.getElementById('tituloDashboard').textContent = titulos[pagina] || dadosUsuario.nome || 'Meu Controle';
+        }
+
+        // =============================================
+        // 7. FUNÇÕES DE EXPORTAÇÃO/IMPORTAÇÃO
+        // =============================================
+
+        // Exportar dados
+        function exportarDados() {
+            const dados = {
+                usuario: dadosUsuario,
+                dividas: dividas
+            };
+            
+            const dadosStr = JSON.stringify(dados, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dadosStr);
+            const nomeArquivo = `controle_financeiro_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const link = document.createElement('a');
+            link.setAttribute('href', dataUri);
+            link.setAttribute('download', nomeArquivo);
+            link.click();
+        }
+
+        // Importar dados
+        function importarDados(arquivo) {
+            const leitor = new FileReader();
+            
+            leitor.onload = function(e) {
+                try {
+                    const dados = JSON.parse(e.target.result);
+                    
+                    mostrarConfirmacao('Importar Dados', 'Esta ação substituirá todos os seus dados atuais. Deseja continuar?', () => {
+                        dadosUsuario = dados.usuario || { nome: '', rendaMensal: 0 };
+                        dividas = dados.dividas || [];
+                        salvarDados();
+                        alert('Dados importados com sucesso!');
+                    });
+                } catch (error) {
+                    alert('Erro ao importar dados. Certifique-se de que o arquivo é válido.');
+                }
+            };
+            
+            leitor.readAsText(arquivo);
+        }
+
+        // Limpar todos os dados
+        function limparDados() {
+            mostrarConfirmacao('Limpar Todos os Dados', 'Tem certeza que deseja apagar todos os dados? Esta ação não pode ser desfeita.', () => {
+                localStorage.removeItem('controleFinanceiro');
+                dadosUsuario = { nome: '', rendaMensal: 0 };
+                dividas = [];
+                mostrarTelaInicial();
+            });
+        }
+
+        // =============================================
+        // 8. INICIALIZAÇÃO
+        // =============================================
+
+        // Mostrar tela inicial
+        function mostrarTelaInicial() {
+            document.getElementById('telaInicial').classList.remove('escondido');
+            document.getElementById('dashboard').classList.remove('mostrar');
+        }
+
+        // Mostrar dashboard
+        function mostrarDashboard() {
+            document.getElementById('telaInicial').classList.add('escondido');
+            document.getElementById('dashboard').classList.add('mostrar');
+            atualizarDashboard();
+            navegarPara('dashboard');
+        }
+
+        // Inicializar aplicação
+        function inicializar() {
+            // Carregar dados salvos
+            const temDados = carregarDados();
+            
+            if (temDados && dadosUsuario.nome && dadosUsuario.rendaMensal > 0) {
+                mostrarDashboard();
+            } else {
+                mostrarTelaInicial();
+            }
+            
+            // Configurar eventos
+            configurarEventos();
+        }
+
+        // Configurar eventos
+        function configurarEventos() {
+            // Tela inicial
+            document.getElementById('botaoComecar').addEventListener('click', function() {
+                const nome = document.getElementById('nomeUsuario').value;
+                const renda = document.getElementById('rendaUsuario').value;
+                
+                if (!nome || !renda) {
+                    alert('Por favor, preencha seu nome e renda mensal');
+                    return;
+                }
+                
+                dadosUsuario.nome = nome;
+                dadosUsuario.rendaMensal = parseFloat(renda);
+                salvarDados();
+                mostrarDashboard();
+            });
+            
+            // Menu
+            document.getElementById('botaoMenu').addEventListener('click', function() {
+                document.getElementById('menuLateral').classList.add('ativo');
+            });
+            
+            document.getElementById('botaoFecharMenu').addEventListener('click', function() {
+                document.getElementById('menuLateral').classList.remove('ativo');
+            });
+            
+            // Navegação no menu
+            document.querySelectorAll('.item-menu').forEach(item => {
+                item.addEventListener('click', function() {
+                    const pagina = this.getAttribute('data-pagina');
+                    navegarPara(pagina);
+                    document.getElementById('menuLateral').classList.remove('ativo');
+                });
+            });
+            
+            // Botão nova dívida
+            document.getElementById('botaoNovaDivida').addEventListener('click', abrirModalDivida);
+            
+            // Modal de dívida
+            document.getElementById('fecharModal').addEventListener('click', fecharModalDivida);
+            document.getElementById('cancelarDivida').addEventListener('click', fecharModalDivida);
+            
+            // Formulário de dívida
+            document.getElementById('formDivida').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const id = document.getElementById('idDivida').value;
+                const descricao = document.getElementById('descricaoDivida').value;
+                const valor = document.getElementById('valorDivida').value;
+                const categoria = document.getElementById('categoriaDivida').value;
+                const vencimento = document.getElementById('vencimentoDivida').value;
+                const status = document.getElementById('statusDivida').value;
+                const observacoes = document.getElementById('observacoesDivida').value;
+                
+                if (!descricao || !valor || !categoria || !vencimento) {
+                    alert('Por favor, preencha todos os campos obrigatórios (*)');
+                    return;
+                }
+                
+                if (id) {
+                    atualizarDivida(id, descricao, valor, categoria, vencimento, status, observacoes);
+                } else {
+                    adicionarDivida(descricao, valor, categoria, vencimento, status, observacoes);
+                }
+            });
+            
+            // Filtros de dívidas
+            document.querySelectorAll('.botao-filtro').forEach(botao => {
+                botao.addEventListener('click', function() {
+                    document.querySelectorAll('.botao-filtro').forEach(b => b.classList.remove('ativo'));
+                    this.classList.add('ativo');
+                    
+                    filtroAtual = this.getAttribute('data-filtro');
+                    atualizarListaDividas();
+                });
+            });
+            
+            // Configurações
+            document.getElementById('botaoSalvarPerfil').addEventListener('click', function() {
+                const nome = document.getElementById('editarNome').value;
+                const renda = document.getElementById('editarRenda').value;
+                
+                if (!nome) {
+                    alert('Por favor, informe seu nome');
+                    return;
+                }
+                
+                dadosUsuario.nome = nome;
+                dadosUsuario.rendaMensal = parseFloat(renda) || 0;
+                salvarDados();
+                alert('Perfil atualizado com sucesso!');
+            });
+            
+            // Exportar dados
+            document.getElementById('botaoExportar').addEventListener('click', exportarDados);
+            
+            // Importar dados
+            document.getElementById('botaoImportar').addEventListener('click', function() {
+                document.getElementById('inputImportar').click();
+            });
+            
+            document.getElementById('inputImportar').addEventListener('change', function(e) {
+                if (this.files.length > 0) {
+                    importarDados(this.files[0]);
+                }
+            });
+            
+            // Limpar dados
+            document.getElementById('botaoLimpar').addEventListener('click', limparDados);
+            
+            // Modal de confirmação
+            document.getElementById('cancelarConfirmacao').addEventListener('click', fecharConfirmacao);
+            document.getElementById('confirmarAcao').addEventListener('click', function() {
+                if (acaoConfirmar) {
+                    acaoConfirmar();
+                }
+                fecharConfirmacao();
+            });
+            
+            // Fechar modais ao clicar fora
+            window.addEventListener('click', function(e) {
+                if (e.target.id === 'modalDivida') {
+                    fecharModalDivida();
+                }
+                if (e.target.id === 'modalConfirmacao') {
+                    fecharConfirmacao();
+                }
+            });
+            
+            // Preencher formulário de edição
+            document.getElementById('editarNome').value = dadosUsuario.nome || '';
+            document.getElementById('editarRenda').value = dadosUsuario.rendaMensal || '';
+        }
+
+        // Iniciar aplicação quando a página carregar
+        document.addEventListener('DOMContentLoaded', inicializar);
+    </script>
+</body>
+</html>
